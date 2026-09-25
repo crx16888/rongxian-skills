@@ -1,0 +1,12 @@
+interface:
+  display_name: "ChatCut 声音马赛克"
+  short_description: "Precisely mask sensitive speech in ChatCut videos"
+  default_prompt: "Use $chatcut-audio-censor to locate sensitive spoken phrases in my video, mask only those words with a subtle censor beep, verify the timing, and export when requested."
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "chatcut"
+      description: "ChatCut project, transcript, timeline editing, verification, and export tools"
+      transport: "streamable_http"
+      url: "https://api.chatcut.io/api/external-mcp/mcp"
