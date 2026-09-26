@@ -1,0 +1,4 @@
+interface:
+  display_name: "ChatCut 时刻织片"
+  short_description: "把活动相册的照片、视频与音乐编织成可复用的精致混剪短片"
+  default_prompt: "Use $chatcut-moment-weaver to turn my event photos and videos into a polished 30–60 second montage with music."
