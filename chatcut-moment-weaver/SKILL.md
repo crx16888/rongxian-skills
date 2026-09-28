@@ -1,6 +1,6 @@
 ---
 name: chatcut-moment-weaver
-description: Turn a mixed camera-roll selection of event photos and videos into a coherent 30–60 second ChatCut montage with light music, selective live audio, and verified portrait framing. Use when the user asks to find media by date, place, or event; include summit, product, venue, people, food, or networking shots; create an 活动混剪, 相册混剪, 峰会回顾, Vlog recap, event reel, photo-video montage, or open the editable result for review.
+description: Turn a mixed camera-roll selection of event photos and videos into a coherent 30–60 second ChatCut montage with light music, selective live audio, verified portrait framing, and restrained opening or ending cards. Use when the user asks to find media by date, place, or event; include summit, product, venue, people, food, or networking shots; create an 活动混剪, 相册混剪, 峰会回顾, Vlog recap, event reel, photo-video montage, add a non-AIGC-looking video cover, or open the editable result for review.
 ---
 
 # ChatCut 时刻织片
@@ -14,7 +14,8 @@ description: Turn a mixed camera-roll selection of event photos and videos into 
 3. 生成、选择或铺设配乐时，阅读 `chatcut:music`。
 4. 完成编辑后，阅读并执行 `chatcut:verification`。
 5. 用户要求导出、下载或渲染成片时，再阅读 `chatcut:export`。
-6. 需要操作 macOS 相册或本机应用时，使用 `computer-use:computer-use`；需要把项目展示在右侧时，使用 `browser:control-in-app-browser`。
+6. 添加片头封面、片尾卡或其他图文叠加层时，阅读 `chatcut:create-motion-graphics`。
+7. 需要操作 macOS 相册或本机应用时，使用 `computer-use:computer-use`；需要把项目展示在右侧时，使用 `browser:control-in-app-browser`。
 
 明确告诉用户本轮使用了本 Skill，以及因步骤需要而加载的其他 Skill。若相册、编辑器、登录态或本地源不可访问，直接说明真实阻塞点。
 
@@ -72,7 +73,17 @@ description: Turn a mixed camera-roll selection of event photos and videos into 
 - 开幕式有倒计时、灯光、揭幕或主视觉动画时，至少保留 2 个连续但不重复的节奏点；先看完整源片，再选倒计时、揭幕和观众反应的有效区间。
 - 片尾预留 2–3 秒稳定落点，优先回到活动主视觉、舞台全景或合影；不要把随机餐食、走动镜头或一句未说完的话直接当结尾。
 
-### 5. 保护完整口播
+### 5. 设计不显 AIGC 的活动封面
+
+- 默认将封面放在片头 1.5–2.5 秒，并以真实活动视频或照片为底。优先覆盖或叠加在现有片头素材上，不为加封面额外拉长成片；总时长仍不得超过 60 秒。
+- 使用克制的纪实或杂志式排版：一个清晰主标题、必要的日期或地点、单一强调色、高对比和足够留白。标题文案短而具体，优先沿用活动本身的名称、地点与视觉色。
+- 未被明确要求时，避免生成式假场景、霓虹粒子、泛光、过度玻璃拟态、伪科技界面、密集装饰、重动画和空泛的 AI 式宣传语。
+- 封面图文以透明 Motion Graphic 叠加在真实素材上，保留可编辑属性；字体必须是 ChatCut 支持的字体，并遵循 `chatcut:create-motion-graphics` 的安全区和渲染规则。
+- 制作前先抽检目标底图，找到不会挡住人物、Logo、舞台文字或产品的排版区域；制作后必须检查封面进入、稳定展示和退出三个合成画面。
+- 片尾卡同样优先使用稳定的真实现场画面，停留 2–3 秒并做轻微淡出。片头和片尾可放在同一条语义清楚的叠加轨，但应使用两个独立图文项，便于单独调整。
+- 时间线修改后，之前已经导出的 MP4 不会自动更新。清楚区分“封面已加入可编辑时间线”和“新版成片已重新导出”，仅在用户明确要求时重新导出。
+
+### 6. 保护完整口播
 
 - 先用 `read_script` 读取时间线口播和完整源素材文稿，逐句比较，不能只看当前时间线里已经留下的半句话。
 - 用户说“说话不完整”“把我说的话保留完整”时，以完整语义单元为边界：一句话、并列句或完整介绍必须收完，保留自然停顿，不按固定秒数硬切。
@@ -80,7 +91,7 @@ description: Turn a mixed camera-roll selection of event photos and videos into 
 - Script 应用后重新读取时间线，因为后续素材会整体移位；再插入开幕式和 B-roll，并复核音乐长度。
 - 口播画面需要被 B-roll 覆盖时，仍保留原声连续性，不要把完整语义切成听起来断裂的碎片。
 
-### 6. 构建 ChatCut 时间线
+### 7. 构建 ChatCut 时间线
 
 1. 新项目使用能描述日期、地点和活动的名称；旧项目先确认活动时间线。
 2. 先做结构预演或 `validateOnly`，再原子提交重排，避免重叠和残留旧片段。
@@ -89,7 +100,7 @@ description: Turn a mixed camera-roll selection of event photos and videos into 
 5. 图片方向、画面适配、源视频裁切点均在提交时显式设置。
 6. 插入或恢复片段后，检查总时长和音轨终点；配乐不能停在画面结束之前。
 
-### 7. 配置轻松混剪音乐
+### 8. 配置轻松混剪音乐
 
 - 用户已确认偏好的基准曲目是 `轻松活动混剪配乐.mp3`：ChatCut 资产 `0bce0249-62f6-4c8a-a9e6-c4887857070b`，来源项目 `28aa2874-ae6f-4e8e-8aad-6521a371fe03`。后续活动混剪默认先复用这首原曲，不主动更换或重新生成近似版本。
 - 新项目无法直接访问该项目资产时，优先从原项目复制、下载后重新导入，或以原项目为起点复制项目。若精确音频不可取得，明确说明阻塞并征求用户是否接受同提示词重生成；不得把近似生成曲冒充原曲。
@@ -99,7 +110,7 @@ description: Turn a mixed camera-roll selection of event photos and videos into 
 - 有口播时优先保证人声清楚；必要时使用 ChatCut 的 anchor/follower 音频角色做自动闪避。
 - 音乐生成是异步任务。按工具返回的等待时间最多等待并复查一次，禁止忙轮询或重复付费生成。
 
-### 8. 验证成片
+### 9. 验证成片
 
 必须同时验证结构和实际合成画面：
 
@@ -110,9 +121,10 @@ description: Turn a mixed camera-roll selection of event photos and videos into 
 - 用 `preview_timeline` 的 viewer 抽检片头、峰会、人物、动线、产品和片尾。
 - 对口播再次核对实际播放文本，确认没有停在半句话；对片尾至少抽检最后 3 秒，确认有稳定停留和渐隐。
 - 对每张横图和旋转图，检查文字、Logo、人物、产品和 UI 边缘是否完整。
+- 对封面抽检进入、稳定展示和退出帧，确认文字可读、没有遮挡关键人物或标识、没有意外黑场，并保持真实活动纪实感。
 - 若 viewer 提示没有打开的编辑器，先打开项目编辑器，再重试；不要把结构成功误报为视觉验证成功。
 
-### 9. 交付与展示
+### 10. 交付与展示
 
 - 默认保留可编辑 ChatCut 项目，报告准确时长、纳入的素材类型、配乐处理和排除项。
 - 用户说“在右侧打开”“让我看一下”时，在应用内浏览器打开项目、显示浏览器，并尽量从片头开始播放；最后把该标签保留为 `deliverable`。
