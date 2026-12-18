@@ -108,6 +108,12 @@ Web 产品页面评审和前端改造建议，具体到页面模块、按钮、�
 
 - 路径：[`follow-builders/`](follow-builders/)
 
+### rx-talking-head
+
+个人口播剪辑与两行关键词封面，支持按需导入 Mac 照片图库。
+
+- [打开 rx-talking-head](rx-talking-head/)
+
 ## 飞书画板类
 
 ### design-lark-chart
