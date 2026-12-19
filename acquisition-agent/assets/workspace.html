@@ -1,0 +1,1304 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'"
+    />
+    <title>数字员工 · 工作区示例</title>
+    <style>
+      :root {
+        --text: #232426;
+        --muted: #676970;
+        --line: #ebebed;
+        --blue: #355f90;
+        --paper: #f5f5f5;
+        --sidebar: 248px;
+        --rail: 370px;
+        --bar: 58px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          14px/1.65 "PingFang SC",
+          system-ui,
+          "Microsoft YaHei",
+          sans-serif;
+        color: var(--text);
+        background: #fff;
+      }
+      button,
+      textarea {
+        color: inherit;
+        font: inherit;
+      }
+      button {
+        border: 0;
+        cursor: pointer;
+        background: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 5px 9px;
+        border-radius: 8px;
+        text-align: left;
+      }
+      button:hover {
+        background: #0000000b;
+      }
+      button:focus-visible,
+      summary:focus-visible {
+        outline: 2px solid #487ab1;
+        outline-offset: 2px;
+      }
+      button:disabled {
+        cursor: default;
+        opacity: 0.4;
+      }
+      svg {
+        width: 18px;
+        height: 18px;
+        stroke: currentColor;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 1.7;
+        flex: none;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .row,
+      header,
+      .line {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+      .line {
+        justify-content: space-between;
+      }
+      small,
+      .dim {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .cut {
+        min-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        flex: 1;
+      }
+      #app {
+        height: 100vh;
+        height: 100dvh;
+        display: grid;
+        grid-template-columns: var(--sidebar) minmax(0, 1fr) var(--rail);
+        overflow: hidden;
+      }
+      #app.fold {
+        --sidebar: 0px;
+      }
+      #app.hide {
+        --rail: 0px;
+      }
+      #app.fold nav,
+      #app.hide aside {
+        display: none;
+      }
+      nav {
+        grid-column: 1;
+      }
+      main {
+        grid-column: 2;
+      }
+      aside {
+        grid-column: 3;
+      }
+      nav,
+      main,
+      aside {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        overflow: hidden;
+        background: white;
+      }
+      header {
+        height: var(--bar);
+        padding: 0 18px;
+        flex: none;
+        gap: 8px;
+        font-size: 14px;
+      }
+      header b {
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .icon {
+        width: 32px;
+        height: 32px;
+        flex: none;
+        padding: 0;
+      }
+      nav {
+        background: var(--paper);
+        padding: 0 12px 15px;
+        border-right: 1px solid var(--line);
+      }
+      nav header {
+        padding: 0 4px 0 10px;
+        margin-bottom: 10px;
+      }
+      nav .menu,
+      .person {
+        width: 100%;
+        height: 39px;
+        justify-content: flex-start;
+        padding: 0 10px;
+        flex: none;
+        border-radius: 9px;
+      }
+      nav .menu small {
+        margin-left: auto;
+      }
+      nav .caption {
+        padding: 26px 10px 10px;
+      }
+      #people,
+      #list,
+      #stream {
+        overflow: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        min-height: 0;
+        flex: 1;
+      }
+      .group {
+        margin-bottom: 8px;
+      }
+      .person {
+        font-weight: 550;
+      }
+      .person .cut {
+        flex: 1;
+      }
+      .avatar {
+        flex: none;
+        display: inline-grid;
+        place-items: center;
+        width: 23px;
+        height: 23px;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1;
+        border-radius: 50%;
+      }
+      .history {
+        width: 100%;
+        height: 36px;
+        padding-left: 40px;
+        justify-content: flex-start;
+        font-size: 13px;
+      }
+      .history.on {
+        background: #e5e5e5;
+      }
+      .history small {
+        font-size: 12px;
+      }
+      .me {
+        margin: 10px 6px 0;
+        padding-top: 15px;
+        border-top: 1px solid #e4e4e6;
+      }
+      .me small {
+        font-size: 12px;
+      }
+      main header {
+        border-bottom: 1px solid var(--line);
+        padding: 0 17px 0 21px;
+      }
+      main header span {
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      #stream {
+        padding: 0 clamp(20px, 4vw, 56px);
+      }
+      .reading {
+        max-width: 736px;
+        margin: auto;
+        padding: 42px 0 28px;
+      }
+      p {
+        margin: 8px 0;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+      }
+      .ask {
+        width: fit-content;
+        max-width: 85%;
+        margin: 0 0 40px auto;
+        background: var(--paper);
+        padding: 12px 16px;
+        border-radius: 16px;
+        line-height: 1.75;
+      }
+      .answer {
+        margin-bottom: 30px;
+      }
+      .answer .line {
+        margin-bottom: 18px;
+      }
+      .answer p {
+        line-height: 1.8;
+        margin: 8px 0;
+      }
+      .flag {
+        background: #f3f3f4;
+        padding: 2px 8px;
+        font-size: 12px;
+        border-radius: 6px;
+        color: #55565b;
+        white-space: nowrap;
+      }
+      .link {
+        padding: 0;
+        color: var(--blue);
+        font-weight: 500;
+      }
+      .link:hover {
+        text-decoration: underline;
+        background: none;
+      }
+      details {
+        margin: 15px 0;
+      }
+      summary {
+        cursor: pointer;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .note {
+        border-left: 2px solid #dedfe2;
+        margin: 10px 0 0 5px;
+        padding: 2px 0 2px 14px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .outline {
+        border: 1px solid #dddfe2;
+        border-radius: 10px;
+        min-height: 36px;
+        padding: 6px 14px;
+      }
+      .answer .outline {
+        margin-top: 13px;
+      }
+      footer {
+        padding: 12px clamp(20px, 4vw, 56px) max(17px, env(safe-area-inset-bottom));
+        flex: none;
+      }
+      footer > div {
+        max-width: 736px;
+        margin: auto;
+      }
+      .input {
+        border: 1px solid #dddfe1;
+        border-radius: 19px;
+        box-shadow: 0 4px 18px #1e293b0b;
+        padding: 12px 13px 10px 16px;
+      }
+      .input:focus-within {
+        border-color: #99a9bd;
+      }
+      textarea {
+        display: block;
+        resize: none;
+        width: 100%;
+        height: 51px;
+        max-height: 130px;
+        padding: 1px 0;
+        border: none;
+        background: none;
+        outline: none;
+        line-height: 1.65;
+      }
+      .primary {
+        background: #202123;
+        color: white;
+      }
+      .primary:hover {
+        background: #3a3c40;
+      }
+      #send {
+        border-radius: 50%;
+        width: 34px;
+        height: 34px;
+        padding: 0;
+      }
+      #scope {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      #examples {
+        gap: 4px;
+        padding: 2px 0 10px;
+        flex-wrap: wrap;
+      }
+      #examples button {
+        font-size: 12px;
+        color: #60626b;
+        border: 1px solid var(--line);
+        border-radius: 15px;
+        padding: 3px 11px;
+      }
+      #identity {
+        margin-top: 12px;
+        gap: 7px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      #identity .avatar {
+        width: 18px;
+        height: 18px;
+        font-size: 10px;
+      }
+      aside {
+        background: #fdfdfd;
+        border-left: 1px solid var(--line);
+      }
+      aside header {
+        border-bottom: 1px solid var(--line);
+        padding: 0 16px 0 24px;
+      }
+      #list {
+        padding: 0 24px 32px;
+      }
+      .tabs {
+        display: flex;
+        gap: 16px;
+        border-bottom: 1px solid var(--line);
+        margin-bottom: 8px;
+      }
+      .tabs button {
+        border-radius: 0;
+        color: var(--muted);
+        padding: 13px 0 10px;
+        font-size: 13px;
+        border-bottom: 2px solid transparent;
+      }
+      .tabs button.active {
+        font-weight: 600;
+        color: var(--text);
+        border-color: var(--text);
+      }
+      .item {
+        width: 100%;
+        display: block;
+        padding: 16px 0;
+        border-bottom: 1px solid var(--line);
+        border-radius: 0;
+      }
+      .item:hover {
+        background: #f5f5f5;
+      }
+      .item p {
+        font-size: 13px;
+        margin: 6px 0 9px;
+        color: #55585e;
+        line-height: 1.7;
+      }
+      .item small {
+        font-size: 12px;
+      }
+      .ok {
+        color: #1c705b;
+      }
+      .pending {
+        color: #94631d;
+      }
+      .item b {
+        font-weight: 600;
+      }
+      .item .line svg {
+        width: 15px;
+        color: #888;
+      }
+      #list h2 {
+        font-size: 19px;
+        margin: 15px 0 9px;
+      }
+      #list h3 {
+        font-size: 14px;
+        margin: 22px 0 4px;
+      }
+      #list blockquote {
+        margin: 10px 0 6px;
+        background: #f3f4f5;
+        border-radius: 10px;
+        padding: 14px;
+        line-height: 1.8;
+        overflow-wrap: anywhere;
+      }
+      #list .primary,
+      #list .outline {
+        margin-top: 20px;
+        min-height: 37px;
+        width: 100%;
+      }
+      #list .empty {
+        padding: 60px 3px;
+        text-align: center;
+        color: var(--muted);
+      }
+      #footnote {
+        font-size: 12px;
+        color: var(--muted);
+        margin: 20px 0;
+      }
+      #veil {
+        display: none;
+      }
+      #app:not(.fold) main #toggleNav {
+        display: none;
+      }
+      #app:not(.hide) #openRail {
+        display: none;
+      }
+      @media (max-width: 1190px) {
+        #app {
+          --sidebar: 216px;
+          --rail: 314px;
+        }
+        #app.fold {
+          --sidebar: 0px;
+        }
+        #app.hide {
+          --rail: 0px;
+        }
+        #stream {
+          padding: 0 24px;
+        }
+        footer {
+          padding-inline: 24px;
+        }
+        #list {
+          padding-inline: 18px;
+        }
+        .tabs {
+          gap: 12px;
+        }
+      }
+      @media (max-width: 980px) {
+        #app {
+          display: block;
+        }
+        main {
+          height: 100%;
+        }
+        nav,
+        aside {
+          position: fixed;
+          inset: 0 auto 0 0;
+          width: min(88vw, 320px);
+          z-index: 3;
+        }
+        aside {
+          inset: 0 0 0 auto;
+          width: min(100vw, 410px);
+        }
+        #app:not(.fold) #veil,
+        #app:not(.hide) #veil {
+          display: block;
+          position: fixed;
+          inset: 0;
+          background: #16181c4d;
+          z-index: 2;
+          border-radius: 0;
+        }
+        #app:not(.fold) main #toggleNav,
+        #app:not(.hide) #openRail {
+          display: flex;
+        }
+        main header {
+          padding: 0 12px;
+          gap: 6px;
+        }
+        #stream {
+          padding: 0 17px;
+        }
+        .reading {
+          padding-top: 26px;
+        }
+        footer {
+          padding-inline: 15px;
+        }
+        #list {
+          padding-inline: 20px;
+        }
+        #examples button {
+          padding-inline: 8px;
+        }
+        .ask {
+          max-width: 94%;
+          margin-bottom: 28px;
+        }
+      }
+      @media (max-width: 580px) {
+        main header .crumb,
+        .answer .line time {
+          display: none;
+        }
+        main header b {
+          font-size: 14px;
+        }
+        #openRail {
+          font-size: 13px;
+          padding-inline: 5px;
+        }
+        textarea {
+          font-size: 16px;
+        }
+        .input {
+          padding-left: 12px;
+        }
+        .tabs button {
+          min-height: 42px;
+        }
+        .icon {
+          width: 36px;
+          height: 36px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <button id="veil" aria-label="关闭面板" tabindex="-1"></button>
+      <nav aria-label="任务导航">
+        <header>
+          <b class="cut">工作区</b
+          ><button id="closeNav" class="icon" aria-label="收起导航" data-icon="panel"></button>
+        </header>
+        <button class="menu" id="employees" data-icon="users">数字员工</button>
+        <button class="menu" id="todos" data-icon="check">待办<small id="todoCount"></small></button>
+        <button class="menu" id="new" data-icon="pen">新建任务</button>
+        <small class="caption">我的员工</small>
+        <div id="people"></div>
+        <div class="line me">
+          <div class="row"><span class="avatar" style="background: #dedfe3">我</span>我的工作区</div>
+          <small>离线演示</small>
+        </div>
+      </nav>
+      <main>
+        <header>
+          <button class="icon" id="toggleNav" data-icon="panel" aria-label="展开导航"></button
+          ><span class="crumb" id="who"></span><span class="crumb" data-icon="next"></span
+          ><b id="title" class="cut"></b
+          ><button id="openRail" data-icon="right" aria-label="打开成果"></button>
+        </header>
+        <div id="stream" tabindex="0" aria-label="当前任务">
+          <div id="thread" class="reading" aria-live="polite"></div>
+        </div>
+        <footer>
+          <div>
+            <div class="row" id="examples"></div>
+            <form class="input" id="form">
+              <textarea id="prompt" aria-label="补充任务要求" rows="2" maxlength="600"></textarea>
+              <div class="line">
+                <span id="scope" class="row" data-icon="shield">本地示例 · 不联网，不外发</span
+                ><button class="primary" id="send" aria-label="提交要求" data-icon="up"></button>
+              </div>
+            </form>
+            <div class="row" id="identity"></div>
+          </div>
+        </footer>
+      </main>
+      <aside aria-label="成果与依据">
+        <header>
+          <button id="back" data-icon="back" aria-label="返回列表" class="icon"></button
+          ><b class="cut" id="railTitle"></b
+          ><button class="icon" id="closeRail" data-icon="x" aria-label="关闭右栏"></button>
+        </header>
+        <div id="list"></div>
+      </aside>
+    </div>
+    <script>
+      "use strict";
+      // 全部为虚构的本地材料。各岗位的结果按 名称、是否核实、说明、出处、引文、下一步 排列。
+      const roles = [
+        {
+          name: "凌云",
+          job: "公务机包机",
+          color: "#235ca6",
+          bg: "#deebff",
+          title: "筛选华东地区包机询价",
+          noun: "潜在客户",
+          unit: "家",
+          request:
+            "从这批询价记录里，帮我找出近期有公务机包机需求的华东企业。优先看日期和人数都明确的，保留原话，先不要联系。",
+          summary:
+            "两家企业给出了出行日期和人数，可在成果里查看询价原话。还有一家只在了解价格，暂时不计入明确需求。",
+          audit:
+            "已核对 6 份材料，排除 2 份服务商推广，合并 1 份重复记录。出行日期和人数均有出处才标为已核实。",
+          rows: [
+            [
+              "栖岸装备",
+              true,
+              "上海 → 深圳，6 人。希望拿到当日往返的含税报价。",
+              "询价记录 01 · 行政部",
+              "6 月 18 日，上海出发去深圳，6 位同事，晚上要回上海。请报含税包机价。",
+              "核对返程时间和行李件数，再准备报价。",
+            ],
+            [
+              "原野智造",
+              true,
+              "杭州 → 成都，8 人。需要携带两件大型样品箱。",
+              "询价记录 03 · 会务组",
+              "我们 6 月 21 日从杭州到成都，一共 8 位，有两个大样品箱，想询一下公务机包机。",
+              "向对方确认样品箱的尺寸和重量。",
+            ],
+            [
+              "林屿设计",
+              false,
+              "仅询问计价方式，尚未提供日期或人数。",
+              "询价记录 05 · 咨询表",
+              "包机费用一般是按小时算吗？我们还在做预算。",
+              "待出行日期和人数确定后再判断。",
+            ],
+          ],
+        },
+        {
+          name: "青禾",
+          job: "采购比价",
+          color: "#216d57",
+          bg: "#d8ede7",
+          title: "对比展会物料报价",
+          noun: "供应商",
+          unit: "家",
+          request: "把三份物料报价统一成含税到场价。周五前能交付的优先，没写运费的单独列出来。",
+          summary:
+            "北陆的含税到场价最低，能在周四到场。嘉沐没有注明运费，我保留了原始报价，等确认后再比较。",
+          audit: "逐份核对 3 份报价单的含税金额、配送费和到货日。只比较同一批次的 100 套物料。",
+          rows: [
+            [
+              "北陆印务",
+              true,
+              "含税到场 ¥4,820，周四送达。",
+              "报价单 A · 第 2 项",
+              "100 套含税 4,700 元，配送费 120 元，周四下午送到展馆。",
+              "核对打样和签收联系人。",
+            ],
+            [
+              "白沙工坊",
+              true,
+              "含税到场 ¥5,060，周三送达。",
+              "报价单 B · 合计行",
+              "含税包送至展馆，100 套共 5,060 元，周三交货。",
+              "保留为提前交货的备选。",
+            ],
+            [
+              "嘉沐制作",
+              false,
+              "含税 ¥4,600，运费和到货时间未知。",
+              "报价单 C · 备注",
+              "100 套含税 4,600 元，物流另议。",
+              "补问到场运费和最晚交付日。",
+            ],
+          ],
+        },
+        {
+          name: "知言",
+          job: "内容编辑",
+          color: "#72529b",
+          bg: "#ece4f8",
+          title: "核对访谈稿里的数据",
+          noun: "文稿片段",
+          unit: "段",
+          request:
+            "帮我检查采访稿里关于效率的描述，给出可以直接使用的改写。缺少依据的数字标出来，先不发布。",
+          summary:
+            "两段可以保留具体场景。关于“效率提高三倍”的说法缺少统计口径，建议先改成可核实的动作描述。",
+          audit: "将 3 处结论与访谈逐句对照。个人体验保留引用主体，未提供基线的数字不写入定稿。",
+          rows: [
+            [
+              "开篇 · 交接",
+              true,
+              "改写为“早班打开一张清单，就能看到夜班留下的问题。”",
+              "访谈摘录 · 03:16",
+              "以前找交接群翻半天，现在早班看一张表，夜班记的问题都在里面。",
+              "把这段放到开篇，作为实际场景。",
+            ],
+            [
+              "正文 · 审核",
+              true,
+              "改写为“负责人每周五核对仍未解决的记录。”",
+              "访谈摘录 · 09:41",
+              "我们负责人周五会把还没解决的记录看一遍。",
+              "保留频率和责任人。",
+            ],
+            [
+              "结尾 · 效率",
+              false,
+              "“效率提高三倍”缺少测量依据。",
+              "访谈摘录 · 16:20",
+              "快了很多，具体省了多久我们还没算过。",
+              "建议改成“团队减少了查找交接信息的步骤”。",
+            ],
+          ],
+        },
+      ];
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) =>
+        String(s)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;");
+      const paths = {
+        panel: "M3 4H21V20H3ZM9 4V20",
+        right: "M3 4H21V20H3ZM15 4V20",
+        check: "M4 4H20V20H4ZM8 12L11 15L16 9",
+        users: "M3 20V18Q3 14 9 14T15 18V20M9 4A3.5 3.5 0 1 1 8.99 4M16 5Q22 8 16 11M17 14Q21 15 21 20",
+        pen: "M13 5H4V20H19V12M10 15L11 11L19 3L22 6L14 14Z",
+        shield: "M12 3L20 6V12Q20 17 12 21Q4 17 4 12V6ZM9 12L11 14L15 10",
+        next: "M9 6L15 12L9 18",
+        back: "M15 6L9 12L15 18",
+        up: "M12 20V4M5 11L12 4L19 11",
+        x: "M6 6L18 18M6 18L18 6",
+        stop: "M7 7H17V17H7Z",
+        arrow: "M4 12H20M14 6L20 12L14 18",
+      };
+      function icon(n) {
+        return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + paths[n] + '"/></svg>';
+      }
+      document
+        .querySelectorAll("[data-icon]")
+        .forEach((el) => el.insertAdjacentHTML("afterbegin", icon(el.dataset.icon)));
+      function avatar(r) {
+        return (
+          '<i class="avatar" style="font-style:normal;background:' +
+          r.bg +
+          ";color:" +
+          r.color +
+          '">' +
+          r.name[0] +
+          "</i>"
+        );
+      }
+      const narrow = matchMedia("(max-width:980px)");
+      const app = $("app"),
+        promptBox = $("prompt"),
+        list = $("list");
+      let current = 0,
+        mode = "results",
+        detail = null,
+        scrollYList = 0,
+        returnFocus = null;
+      const todo = new Map();
+      const jobs = roles.map((r, i) => ({
+        rid: i,
+        title: r.title,
+        turns: [{ ask: r.request, answer: r.summary, status: "已完成", audit: r.audit }],
+        filter: 0,
+        draft: "",
+        hasData: true,
+      }));
+      const job = () => jobs[current],
+        role = () => roles[job().rid];
+      const label = (row) => (row[1] ? "已核实" : "待核实");
+      const tabs = ["全部", "已核实", "待核实"];
+      function setPanels(left, right) {
+        app.classList.toggle("fold", !left);
+        app.classList.toggle("hide", !right);
+        document.querySelector("main").inert = narrow.matches && (left || right);
+      }
+      function resetPanels() {
+        setPanels(!narrow.matches, !narrow.matches);
+      }
+      function closePanels() {
+        const wasLeft = !app.classList.contains("fold");
+        setPanels(false, false);
+        $(wasLeft ? "toggleNav" : "openRail").focus();
+      }
+      function openRight() {
+        setPanels(!narrow.matches && !app.classList.contains("fold"), true);
+        drawList();
+        if (narrow.matches) $("closeRail").focus();
+      }
+      function renderNav() {
+        $("todoCount").textContent = todo.size || "";
+        $("people").innerHTML = roles
+          .map(
+            (r, i) =>
+              '<div class="group"><button class="person" data-role="' +
+              i +
+              '">' +
+              avatar(r) +
+              '<span class="cut">' +
+              r.name +
+              " · " +
+              r.job +
+              "</span></button>" +
+              jobs
+                .map((j, k) =>
+                  j.rid !== i
+                    ? ""
+                    : '<button data-task="' +
+                      k +
+                      '" class="history ' +
+                      (k === current ? "on" : "") +
+                      '" ' +
+                      (k === current ? 'aria-current="page"' : "") +
+                      '><span class="cut">' +
+                      esc(j.title) +
+                      "</span>" +
+                      (j.running ? "<small>执行中</small>" : "") +
+                      "</button>",
+                )
+                .reverse()
+                .join("") +
+              "</div>",
+          )
+          .join("");
+      }
+      function selectTask(i) {
+        current = i;
+        mode = "results";
+        detail = null;
+        scrollYList = 0;
+        returnFocus = null;
+        if (narrow.matches) setPanels(false, false);
+        render();
+        if (narrow.matches) $("stream").focus({ preventScroll: true });
+        $("stream").scrollTop = $("stream").scrollHeight;
+      }
+      function drawThread() {
+        const r = role(),
+          j = job();
+        $("who").textContent = r.name + " · " + r.job;
+        $("title").textContent = j.title;
+        $("thread").innerHTML =
+          j.turns
+            .map(
+              (t, k) =>
+                '<p class="ask">' +
+                esc(t.ask) +
+                '</p><div class="answer"><div class="line"><div class="row">' +
+                avatar(r) +
+                "<b>" +
+                r.name +
+                " · " +
+                r.job +
+                '</b></div><div class="row"><small>第 ' +
+                (k + 1) +
+                ' 轮</small><span class="flag">' +
+                t.status +
+                "</span></div></div><p>" +
+                esc(t.answer) +
+                "</p>" +
+                (t.audit
+                  ? '<details><summary>核对过程</summary><div class="note">' +
+                    esc(t.audit) +
+                    "</div></details>"
+                  : "") +
+                (j.hasData && k === j.turns.length - 1
+                  ? '<button class="outline" data-results>查看' +
+                    r.noun +
+                    " · " +
+                    r.rows.length +
+                    icon("arrow") +
+                    "</button>"
+                  : "") +
+                "</div>",
+            )
+            .join("") ||
+          "<h2>交给" +
+            r.name +
+            '一项任务</h2><p class="dim">试试下面这条委托。演示只使用本岗位的样例材料。</p><button class="outline" id="useExample">' +
+            esc(r.request) +
+            "</button>";
+        $("openRail").innerHTML = icon("right") + "成果 " + (j.hasData ? r.rows.length : 0);
+      }
+      function updateInput() {
+        const j = job(),
+          r = role();
+        promptBox.value = j.draft;
+        promptBox.placeholder = j.hasData
+          ? "补充要求，让" + r.name + "继续工作…"
+          : "说明你想让" + r.name + "做什么…";
+        $("identity").innerHTML = avatar(r) + r.name + " · " + r.job + "　/　仅演示，刷新后重置";
+        $("examples").innerHTML = (
+          j.hasData ? ["只看已核实", "查看待核实", "生成摘要", "重演本轮"] : ["填入示例"]
+        )
+          .map((text) => "<button data-example>" + text + "</button>")
+          .join("");
+        $("examples").hidden = !!j.running;
+        $("send").innerHTML = icon(j.running ? "stop" : "up");
+        $("send").setAttribute("aria-label", j.running ? "停止演示" : "提交要求");
+        $("send").disabled = !j.running && !j.draft.trim();
+        sizeInput();
+      }
+      function sizeInput() {
+        promptBox.style.height = "51px";
+        promptBox.style.height = Math.min(130, Math.max(51, promptBox.scrollHeight)) + "px";
+      }
+      function drawList() {
+        const j = job(),
+          r = role(),
+          rows = j.hasData ? r.rows : [],
+          key = current + "/" + detail;
+        $("back").hidden = detail === null;
+        $("railTitle").textContent =
+          detail !== null
+            ? "核对依据"
+            : mode === "todo"
+              ? "我的待办 · " + todo.size
+              : mode === "roles"
+                ? "数字员工"
+                : r.noun + " · " + rows.length;
+        if (detail !== null) {
+          const row = rows[detail];
+          list.innerHTML =
+            "<h2>" +
+            esc(row[0]) +
+            '</h2><small class="' +
+            (row[1] ? "ok" : "pending") +
+            '">' +
+            label(row) +
+            "</small><p>" +
+            esc(row[2]) +
+            "</p><h3>原始材料</h3><blockquote>" +
+            esc(row[4]) +
+            "</blockquote><small>" +
+            esc(row[3]) +
+            " · 示例</small><h3>建议下一步</h3><p>" +
+            esc(row[5]) +
+            '</p><button class="' +
+            (todo.has(key) ? "outline" : "primary") +
+            '" id="save">' +
+            (todo.has(key) ? "已加入待办 · 点击移除" : "加入待办") +
+            '</button><p id="footnote">仅在本页记录，未执行外部操作。</p>';
+        } else if (mode === "todo") {
+          list.innerHTML =
+            [...todo.values()]
+              .map(([i, k]) => {
+                const p = roles[jobs[i].rid],
+                  row = p.rows[k];
+                return (
+                  '<button class="item" data-todo="' +
+                  i +
+                  "/" +
+                  k +
+                  '"><b>' +
+                  row[0] +
+                  "</b><p>" +
+                  row[5] +
+                  "</p><small>" +
+                  p.name +
+                  " · " +
+                  esc(jobs[i].title) +
+                  "</small></button>"
+                );
+              })
+              .join("") || '<div class="empty">暂无待办<br>打开成果核对依据后可加入待办。</div>';
+          list.innerHTML += '<button class="outline" data-results>返回本轮成果</button>';
+        } else if (mode === "roles") {
+          list.innerHTML = roles
+            .map(
+              (p, i) =>
+                '<button class="item" data-role="' +
+                i +
+                '"><span class="row">' +
+                avatar(p) +
+                "<b>" +
+                p.name +
+                " · " +
+                p.job +
+                "</b></span><p>" +
+                p.request +
+                "</p><small>回到最近任务 →</small></button>",
+            )
+            .join("");
+        } else {
+          const match = (row, i) => i === 0 || label(row) === tabs[i];
+          list.innerHTML =
+            '<div class="tabs">' +
+            tabs
+              .map(
+                (t, i) =>
+                  '<button data-tab="' +
+                  i +
+                  '" aria-pressed="' +
+                  (j.filter === i) +
+                  '" class="' +
+                  (j.filter === i ? "active" : "") +
+                  '">' +
+                  t +
+                  " " +
+                  rows.filter((row) => match(row, i)).length +
+                  "</button>",
+              )
+              .join("") +
+            "</div>" +
+            (rows
+              .map((row, k) =>
+                !match(row, j.filter)
+                  ? ""
+                  : '<button class="item" data-detail="' +
+                    k +
+                    '"><div class="line"><b>' +
+                    esc(row[0]) +
+                    "</b>" +
+                    icon("next") +
+                    "</div><p>" +
+                    esc(row[2]) +
+                    '</p><div class="line"><small class="' +
+                    (row[1] ? "ok" : "pending") +
+                    '">' +
+                    label(row) +
+                    "</small><small>" +
+                    esc(row[3]) +
+                    "</small></div></button>",
+              )
+              .join("") ||
+              '<div class="empty">' +
+                (j.running
+                  ? "正在整理示例材料…"
+                  : rows.length
+                    ? "此筛选下没有记录"
+                    : "本轮还没有成果") +
+                "</div>") +
+            '<p id="footnote">示例材料 · 仅统计本轮' +
+            r.noun +
+            "</p>";
+        }
+        list.scrollTop = 0;
+      }
+      function render() {
+        renderNav();
+        drawThread();
+        drawList();
+        updateInput();
+      }
+      function results() {
+        mode = "results";
+        detail = null;
+        openRight();
+      }
+      function backToList() {
+        detail = null;
+        drawList();
+        list.scrollTop = scrollYList;
+        const move = returnFocus && list.querySelector(returnFocus);
+        (move || $("closeRail")).focus({ preventScroll: true });
+      }
+      function submit() {
+        const j = job(),
+          r = role(),
+          ask = promptBox.value.trim();
+        if (j.running) {
+          clearTimeout(j.running);
+          j.running = null;
+          Object.assign(j.turns.at(-1), {
+            status: "已停止",
+            answer: j.hasData ? "本轮演示已停止，先前成果仍可查看。" : "已停止，未新增成果。",
+          });
+          render();
+          return;
+        }
+        if (!ask) return;
+        j.draft = "";
+        if (!j.turns.length) j.title = ask.slice(0, 26);
+        const answer = { ask, status: "已完成", answer: "" };
+        j.turns.push(answer);
+        const filter = ask.includes("待核实")
+          ? 2
+          : ask.includes("已核实")
+            ? 1
+            : ask.includes("全部")
+              ? 0
+              : -1;
+        mode = "results";
+        detail = null;
+        if (j.hasData && filter >= 0) {
+          j.filter = filter;
+          answer.answer = "已切换到“" + tabs[filter] + "”。本轮原始记录仍然保留。";
+        } else if (j.hasData && ask.includes("摘要")) {
+          answer.answer = "本轮核对了 " + r.rows.length + " " + r.unit + "。" + r.summary;
+        } else if (ask === r.request || (j.hasData && ask === "重演本轮")) {
+          answer.status = "执行中";
+          answer.answer = "正在逐条核对本地示例，未发起网络请求。";
+          j.running = setTimeout(() => {
+            j.running = null;
+            j.hasData = true;
+            j.filter = 0;
+            Object.assign(answer, { status: "已完成", answer: r.summary, audit: r.audit });
+            renderNav();
+            if (j === job()) {
+              drawThread();
+              updateInput();
+              if (mode === "results" && detail === null) drawList();
+            }
+          }, 3200);
+        } else {
+          answer.status = "仅演示";
+          answer.answer =
+            "这条新要求需要接入智能体才能执行。这里可以使用下方示例操作，或切换岗位查看不同材料。";
+        }
+        render();
+        $("stream").scrollTop = $("stream").scrollHeight;
+        if (j.hasData && filter >= 0) openRight();
+      }
+      function fill(text) {
+        job().draft = text;
+        updateInput();
+        promptBox.focus();
+      }
+      $("form").onsubmit = (e) => {
+        e.preventDefault();
+        submit();
+      };
+      promptBox.oninput = () => {
+        job().draft = promptBox.value;
+        sizeInput();
+        $("send").disabled = !job().running && !promptBox.value.trim();
+      };
+      promptBox.onkeydown = (e) => {
+        if (e.key === "Enter" && !e.shiftKey && !e.isComposing && !job().running) {
+          e.preventDefault();
+          submit();
+        }
+      };
+      document.addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (!b || b.id === "send") return;
+        const d = b.dataset;
+        if ("role" in d) {
+          const i = jobs.map((j) => j.rid).lastIndexOf(Number(d.role));
+          selectTask(i);
+          return;
+        }
+        if ("task" in d) {
+          selectTask(Number(d.task));
+          return;
+        }
+        if ("results" in d) {
+          results();
+          return;
+        }
+        if ("example" in d) {
+          const text = b.textContent;
+          if (text === "填入示例") {
+            fill(role().request);
+            return;
+          }
+          const draft = job().draft;
+          promptBox.value = text;
+          submit();
+          job().draft = draft;
+          updateInput();
+          return;
+        }
+        if ("tab" in d) {
+          job().filter = Number(d.tab);
+          drawList();
+          list.querySelector(".active").focus();
+          return;
+        }
+        if ("todo" in d) {
+          const [i, k] = d.todo.split("/").map(Number);
+          selectTask(i);
+          mode = "todo";
+          detail = k;
+          returnFocus = '[data-todo="' + d.todo + '"]';
+          openRight();
+          $("back").focus();
+          return;
+        }
+        if ("detail" in d) {
+          scrollYList = list.scrollTop;
+          detail = Number(d.detail);
+          returnFocus = '[data-detail="' + detail + '"]';
+          drawList();
+          $("back").focus();
+          return;
+        }
+        switch (b.id) {
+          case "employees":
+          case "todos":
+            mode = b.id === "todos" ? "todo" : "roles";
+            detail = null;
+            openRight();
+            break;
+          case "new":
+            jobs.push({
+              rid: job().rid,
+              title: "新任务",
+              turns: [],
+              draft: "",
+              filter: 0,
+              hasData: false,
+            });
+            selectTask(jobs.length - 1);
+            setPanels(!narrow.matches && !app.classList.contains("fold"), false);
+            promptBox.focus();
+            break;
+          case "useExample":
+            fill(role().request);
+            break;
+          case "toggleNav":
+            setPanels(true, !narrow.matches && !app.classList.contains("hide"));
+            $("closeNav").focus();
+            break;
+          case "closeNav":
+            setPanels(false, !app.classList.contains("hide"));
+            $("toggleNav").focus();
+            break;
+          case "openRail":
+            results();
+            break;
+          case "closeRail":
+            setPanels(!app.classList.contains("fold"), false);
+            $("openRail").focus();
+            break;
+          case "veil":
+            closePanels();
+            break;
+          case "back":
+            backToList();
+            break;
+          case "save": {
+            const key = current + "/" + detail;
+            if (todo.has(key)) todo.delete(key);
+            else todo.set(key, [current, detail]);
+            drawList();
+            renderNav();
+            $("save").focus();
+            break;
+          }
+        }
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        if (!app.classList.contains("hide") && detail !== null) backToList();
+        else if (narrow.matches && (!app.classList.contains("hide") || !app.classList.contains("fold")))
+          closePanels();
+        else if (!app.classList.contains("hide")) $("closeRail").click();
+      });
+      narrow.addEventListener("change", resetPanels);
+      resetPanels();
+      render();
+    </script>
+  </body>
+</html>

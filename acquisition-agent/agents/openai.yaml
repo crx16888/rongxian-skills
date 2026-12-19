@@ -1,0 +1,4 @@
+interface:
+  display_name: "获客智能体skill"
+  short_description: "复用获客智能体的工作区设计，让用户派任务、核对成果并继续协作"
+  default_prompt: "用 $acquisition-agent 把当前产品改造成获客智能体风格的工作区，保留业务能力，做出可操作、可核对结果的主流程。"

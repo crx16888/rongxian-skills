@@ -55,6 +55,12 @@ AI Workshop、企业/校园 AI 培训、课程大纲、课表、实训任务、�
 
 ## 工具层
 
+### 获客智能体skill
+
+按数字员工、任务对话和侧栏成果设计跨行业智能体工作区。提供获客、采购、内容三种可切换的离线样例。
+
+[技能说明](acquisition-agent/SKILL.md) · [界面与交互规范](acquisition-agent/references/workspace.md) · [下载后用浏览器打开 HTML 样例](acquisition-agent/assets/workspace.html)
+
 ### frontend-product-review
 
 Web 前端产品修改建议 skill。用于把页面建议写到导航、顶部、筛选、列表、按钮、侧板、弹窗和点击结果的粒度，避免只给抽象产品判断。
