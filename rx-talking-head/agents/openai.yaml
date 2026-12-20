@@ -1,6 +1,6 @@
 interface:
-  display_name: "个人口播视频剪辑"
-  short_description: "沿用个人口播风格，剪出大字幕视频与黄色标题封面，并按需导入相册"
-  default_prompt: "使用 $rx-talking-head 把这些口播素材剪成视频，制作封面并导入相册。"
+  display_name: "口播剪辑与 vlog 封面"
+  short_description: "为口播和 vlog 制作栏目人像封面，突出两行黄字中的关键词，也支持口播剪辑"
+  default_prompt: "使用 $rx-talking-head 为当期素材制作封面，按内容选择栏目名，沿用白色虚线和两行黄字。"
 policy:
   allow_implicit_invocation: true
